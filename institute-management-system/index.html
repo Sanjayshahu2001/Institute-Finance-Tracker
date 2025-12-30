@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceFlow | Multi-Branch Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="loader" class="loader-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="brand">
+                <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+                <span>Codeline.AI</span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li onclick="showSection('dashboard')" id="nav-dashboard" class="active">
+                    <i class="fas fa-th-large"></i> <span>Dashboard</span>
+                </li>
+                <li onclick="showSection('income')" id="nav-income">
+                    <i class="fas fa-wallet"></i> <span>Income</span>
+                </li>
+                <li onclick="showSection('expense')" id="nav-expense">
+                    <i class="fas fa-file-invoice-dollar"></i> <span>Expenses</span>
+                </li>
+                <li onclick="showSection('reports')" id="nav-reports">
+                    <i class="fas fa-chart-pie"></i> <span>Reports</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <p>Copyright@2025 Codeline.AI</p>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="pageTitle">Overview</h2>
+                </div>
+                <div class="header-right">
+                    <div class="branch-filter">
+                        <i class="fas fa-code-branch"></i>
+                        <select id="branchSelector" onchange="updateDashboard()">
+                            <option value="All">All Branches</option>
+                            <option value="Main Branch">Main Branch</option>
+                            <option value="City Center">City Center</option>
+                            <option value="West Zone">West Zone</option>
+                            <option value="East Wing">East Wing</option>
+                        </select>
+                    </div>
+
+                    <div class="date-filter">
+                        <i class="far fa-calendar-alt"></i>
+                        
+                        <select id="reportType" onchange="toggleFilterMode()" style="border-right: 1px solid #ddd; margin-right: 5px; font-size: 0.9rem;">
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly (FY)</option>
+                        </select>
+
+                        <input type="month" id="monthFilter" onchange="updateDashboard()">
+
+                        <select id="yearFilter" onchange="updateDashboard()" style="display: none;">
+                            <option value="2023">FY 2023-24</option>
+                            <option value="2024">FY 2024-25</option>
+                            <option value="2025">FY 2025-26</option>
+                            <option value="2026">FY 2026-27</option>
+                        </select>
+                    </div>
+                </div>
+            </header>
+
+            <section id="dashboard" class="page-section active">
+                <div class="stats-grid">
+                    <div class="stat-card income">
+                        <div class="icon-box"><i class="fas fa-arrow-up"></i></div>
+                        <div class="stat-info">
+                            <p>Total Income</p>
+                            <h2 id="totalIncomeDisplay">₹0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card expense">
+                        <div class="icon-box"><i class="fas fa-arrow-down"></i></div>
+                        <div class="stat-info">
+                            <p>Total Expenses</p>
+                            <h2 id="totalExpenseDisplay">₹0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card balance">
+                        <div class="icon-box"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <p>Net Balance</p>
+                            <h2 id="netBalanceDisplay">₹0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-section glass-panel">
+                    <div class="panel-header">
+                        <h3>Financial Cashflow</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="income" class="page-section">
+                <div class="form-container glass-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-plus-circle"></i> Add Income</h3>
+                    </div>
+                    <form id="incomeForm">
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>Select Branch</label>
+                                <select id="iBranch" required>
+                                    <option value="Main Branch">Main Branch</option>
+                                    <option value="City Center">City Center</option>
+                                    <option value="West Zone">West Zone</option>
+                                    <option value="East Wing">East Wing</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Date</label>
+                                <input type="date" id="iDate" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Student Name</label>
+                                <input type="text" id="iName" placeholder="John Doe" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Course</label>
+                                <input type="text" id="iCourse" placeholder="Full Stack Dev" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Amount (₹)</label>
+                                <input type="number" id="iAmount" placeholder="0.00" required>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label>Payment Mode</label>
+                                <select id="iMode" onchange="toggleUpiField('i')">
+                                    <option value="Cash">Cash</option>
+                                    <option value="UPI">UPI</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group" id="iUpiGroup" style="display: none;">
+                                <label>Account Holder</label> <select id="iUpiName">
+                                    <option value="Chandrakant Sir">Chandrakant Sir</option>
+                                    <option value="Pooja Ma'am">Pooja Ma'am</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group full">
+                                <label>Staff Handling</label>
+                                <input type="text" id="iStaff" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Income</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="expense" class="page-section">
+                <div class="form-container glass-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-minus-circle"></i> Add Expense</h3>
+                    </div>
+                    <form id="expenseForm">
+                        <div class="form-grid">
+                             <div class="input-group">
+                                <label>Select Branch</label>
+                                <select id="eBranch" required>
+                                    <option value="Main Branch">Main Branch</option>
+                                    <option value="City Center">City Center</option>
+                                    <option value="West Zone">West Zone</option>
+                                    <option value="East Wing">East Wing</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Date</label>
+                                <input type="date" id="eDate" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Category</label>
+                                <select id="eCategory">
+                                    <option>Rent</option>
+                                    <option>Salary</option>
+                                    <option>Marketing</option>
+                                    <option>Maintenance</option>
+                                    <option>Misc</option>
+                                </select>
+                            </div>
+                            <div class="input-group full">
+                                <label>Description</label>
+                                <input type="text" id="eDesc" placeholder="Expense details..." required>
+                            </div>
+                            <div class="input-group">
+                                <label>Amount (₹)</label>
+                                <input type="number" id="eAmount" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Paid To</label>
+                                <input type="text" id="ePaidTo" required>
+                            </div>
+                            
+                            <div class="input-group full">
+                                <label>Payment Mode</label>
+                                <select id="eMode" onchange="toggleUpiField('e')">
+                                    <option value="Cash">Cash</option>
+                                    <option value="UPI">UPI</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group full" id="eUpiGroup" style="display: none;">
+                                <label>Account Holder</label> <select id="eUpiName">
+                                    <option value="Chandrakant Sir">Chandrakant Sir</option>
+                                    <option value="Pooja Ma'am">Pooja Ma'am</option>
+                                </select>
+                            </div>
+
+                        </div>
+                        <button type="submit" class="btn-danger">Record Expense</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="reports" class="page-section">
+                <div class="report-container glass-panel">
+                    <div class="panel-header space-between">
+                        <h3>Transaction History</h3>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="downloadPDF()" class="btn-primary" style="width: auto; padding: 10px 20px;">
+                                <i class="fas fa-file-pdf"></i> Export PDF
+                            </button>
+                            <button onclick="downloadCSV()" class="btn-outline" style="width: auto;">
+                                <i class="fas fa-download"></i> Export CSV
+                            </button>
+                        </div>
+
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Details</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Mode</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script> 
+    <script src="js/script.js"></script>
+</body>
+</html>
